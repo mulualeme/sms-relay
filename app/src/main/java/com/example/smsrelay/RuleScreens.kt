@@ -459,7 +459,7 @@ fun TestRuleDialog(rule: Rule, onClose: () -> Unit) {
     }) {
         T("You can override the message and its sender to test the rule.", 18.sp)
         T("Sender", 14.sp, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
-        Field(sender, { sender = it }, "", Modifier.fillMaxWidth(), keyboard = KeyboardType.Phone)
+        Field(sender, { sender = it }, "", Modifier.fillMaxWidth(), autoCorrect = false) // letters too: senders like CBE are names, not numbers
         T("Message", 14.sp, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
         Field(msg, { msg = it }, "", Modifier.fillMaxWidth(), singleLine = false, minHeight = 120.dp)
         result?.let { T(it, 16.sp, modifier = Modifier.padding(top = 20.dp)) }

@@ -193,11 +193,11 @@ fun LightButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 @Composable
 fun Field(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, singleLine: Boolean = true, minHeight: Dp = 42.dp,
-          error: Boolean = false, keyboard: KeyboardType = KeyboardType.Text, password: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
+          error: Boolean = false, keyboard: KeyboardType = KeyboardType.Text, password: Boolean = false, autoCorrect: Boolean = true, trailing: (@Composable () -> Unit)? = null) {
     var focused by remember { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
     BasicTextField(value, onChange, modifier.then(if (singleLine) Modifier else Modifier.height(minHeight)).onFocusChanged { focused = it.isFocused }, singleLine = singleLine,
-        textStyle = TextStyle(fontFamily = Montserrat, fontSize = 18.sp), keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        textStyle = TextStyle(fontFamily = Montserrat, fontSize = 18.sp), keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = autoCorrect),
         visualTransformation = if (password && !show) PasswordVisualTransformation() else VisualTransformation.None,
         decorationBox = { inner ->
             Row(Modifier.fillMaxWidth().heightIn(min = minHeight).border(if (focused || error) 1.5.dp else 1.dp, if (error) Color.Red else if (focused) Green else Border, RoundedCornerShape(3.dp))
@@ -334,12 +334,15 @@ enum class UrlKind(val props: List<Pair<String, String>>, val templates: List<Pa
     SMS(listOf("{msg}" to "Content of SMS", "{local-time}" to "Local Time", "{time}" to "UTC Time in ISO Format", "{sender}" to "Sender Detail",
         "{sim-detail}" to "Sim Detail", "{rule-name}" to "Rule Name", "{app-name}" to "App Name", "{formatted-msg}" to "Contains Formatted SMS with other details"),
         listOf("General Template" to "{\n\"message\": \"From: {sender}\\n{msg}\"\n}", "Teams Template" to "{\n\"text\": \"From: {sender}<br>{msg}\"\n}",
-            "Slack Template" to "{\n\"text\": \"{formatted-msg}\"\n}")),
+            "Slack Template" to "{\n\"text\": \"{formatted-msg}\"\n}",
+            "Telegram Template" to "{\n\"chat_id\": \"YOUR_CHAT_ID\",\n\"text\": \"From: {sender}\\n{msg}\"\n}")),
     NOTIFICATION(listOf("{msg}" to "Notification Content", "{time}" to "UTC Time in ISO Format", "{local-time}" to "Local Time", "{app-name}" to "App Name",
         "{formatted-msg}" to "Contains Formatted Notification with other details"),
-        listOf("General Template" to "{\n\"message\": \"{msg}\"\n}", "Teams Template" to "{\n\"text\": \"{msg}\"\n}", "Slack Template" to "{\n\"text\": \"{msg}\"\n}")),
+        listOf("General Template" to "{\n\"message\": \"{msg}\"\n}", "Teams Template" to "{\n\"text\": \"{msg}\"\n}", "Slack Template" to "{\n\"text\": \"{msg}\"\n}",
+            "Telegram Template" to "{\n\"chat_id\": \"YOUR_CHAT_ID\",\n\"text\": \"{msg}\"\n}")),
     ALERT(listOf("{msg}" to "Notification Content", "{time}" to "UTC Time in ISO Format", "{local-time}" to "Local Time"),
-        listOf("General Template" to "{\n\"message\": \"{msg}\"\n}", "Teams Template" to "{\n\"text\": \"{msg}\"\n}", "Slack Template" to "{\n\"text\": \"{msg}\"\n}")),
+        listOf("General Template" to "{\n\"message\": \"{msg}\"\n}", "Teams Template" to "{\n\"text\": \"{msg}\"\n}", "Slack Template" to "{\n\"text\": \"{msg}\"\n}",
+            "Telegram Template" to "{\n\"chat_id\": \"YOUR_CHAT_ID\",\n\"text\": \"{msg}\"\n}")),
 }
 
 @Composable
@@ -398,7 +401,7 @@ fun UrlConfigDialog(initial: Target, kind: UrlKind, onCancel: () -> Unit, onSave
                     Menu(tplOpen, { tplOpen = false }, kind.templates.map { (n, b) -> n to { t = t.copy(body = b) } })
                 }
             }
-            Field(t.body, { t = t.copy(body = it) }, "", Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = false, minHeight = 220.dp)
+            Field(t.body, { t = t.copy(body = it) }, "", Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = false, minHeight = 220.dp, autoCorrect = false)
         }
     }
 }
