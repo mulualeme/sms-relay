@@ -5,6 +5,7 @@
 ### Fixed
 - **URL bodies typed with curly quotes now work.** Phone keyboards often turn " into “ ”, which makes the JSON body invalid. Telegram then answered "Bad Request: message text is empty". The app now repairs the quotes before sending. A body that is still not valid JSON fails with a clear message that names the problem.
 - **The URL body box no longer autocorrects,** so the keyboard is less likely to change quotes as you type.
+- **Test Rule's Sender box opens the normal keyboard,** not the phone dialpad, so you can type sender names like CBE.
 
 ### Added
 - **Telegram template** in the URL body's Templates menu, with `chat_id` and `text`.
