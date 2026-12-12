@@ -213,8 +213,8 @@ object Forwarder {
                     listOf(Header("Content-Type", "application/x-www-form-urlencoded")), "chat_id=${enc(t.value)}&text=${enc(text)}")
             }
             TargetType.URL -> {
-                val jsonBody = t.body.trimStart().let { it.startsWith("{") || it.startsWith("[") }
-                val body = urlFormat(t.body, e, r.name, text, if (jsonBody) ::jsonEscape else { v -> v })
+                val jsonBody = isJsonBody(t.body)
+                val body = urlBody(t.body, e, r.name, text)
                 val headers = t.headers.filter { it.key.isNotBlank() }.let { h ->
                     if (jsonBody && h.none { it.key.equals("Content-Type", true) }) h + Header("Content-Type", "application/json") else h
                 }

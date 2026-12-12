@@ -1,6 +1,7 @@
 package com.example.smsrelay
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -244,6 +245,27 @@ fun urlFormat(template: String, e: Event, ruleName: String, formatted: String, e
         "app-name" to (e.appLabel ?: APP_NAME), "formatted-msg" to formatted,
     )
     return Regex("\\{([a-z-]+)\\}").replace(template) { m -> vars[m.groupValues[1]]?.let(escape) ?: m.value }
+}
+
+fun isJsonBody(template: String) = template.trimStart().let { it.startsWith("{") || it.startsWith("[") }
+
+/** Phone keyboards turn " into curly “smart” quotes, which JSON does not accept. */
+fun straightQuotes(s: String) = s.replace(Regex("[\u201C\u201D\u201E\u201F\u2033]"), "\"")
+
+private fun validJson(s: String) = runCatching { Json.parseToJsonElement(s) }.isSuccess
+
+/**
+ * The body sent to a URL receiver. A JSON body typed with curly quotes is repaired; one that is still not
+ * valid JSON fails here with a clear message, instead of the API getting nothing it can read
+ * (Telegram then answers "message text is empty").
+ */
+fun urlBody(template: String, e: Event, ruleName: String, formatted: String): String {
+    if (!isJsonBody(template)) return urlFormat(template, e, ruleName, formatted) { it }
+    val body = urlFormat(template, e, ruleName, formatted, ::jsonEscape)
+    if (validJson(body)) return body
+    val fixed = urlFormat(straightQuotes(template), e, ruleName, formatted, ::jsonEscape)
+    if (validJson(fixed)) return fixed
+    error("Body is not valid JSON. Check that every quote is a straight \" and that commas and braces are in place.")
 }
 
 /** Auto reply properties; {date+1} adds days, {time_12 + 1} adds hours. */

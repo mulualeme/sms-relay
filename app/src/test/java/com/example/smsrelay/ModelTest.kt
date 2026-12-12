@@ -95,6 +95,13 @@ class ModelTest {
         assertEquals("Rule 1 SIM: Carrier Name: 7890hi ", render(listOf(Chip(ChipType.RuleName), Chip(ChipType.SimDetail), Chip(ChipType.Text, "hi")), SAMPLE, "Rule 1"))
         val e = sms("He said \"hi\"\nbye")
         assertEquals("""{"m":"He said \"hi\"\nbye","s":"+1 (555) 010-0123 (Jane Doe)"}""", urlFormat("""{"m":"{msg}","s":"{sender}"}""", e, "r", "", ::jsonEscape))
+        // a body typed with a phone keyboard's curly quotes is repaired; curly quotes inside the SMS are left alone
+        val curly = "{\n“chat_id”: “-100123”,\n\"text\": \"From: {sender}\\n{msg}\"\n}"
+        val quoted = sms("Say “hi”")
+        assertEquals("{\n\"chat_id\": \"-100123\",\n\"text\": \"From: +1 (555) 010-0123 (Jane Doe)\\nSay “hi”\"\n}", urlBody(curly, quoted, "r", ""))
+        assertEquals("""{"m":"He said \"hi\"\nbye"}""", urlBody("""{"m":"{msg}"}""", e, "r", ""))
+        assertEquals("a=He said \"hi\"\nbye", urlBody("a={msg}", e, "r", ""))
+        assertTrue(runCatching { urlBody("{\"text\": \"{msg}\",}", e, "r", "") }.exceptionOrNull()?.message?.startsWith("Body is not valid JSON") == true)
         assertEquals("Forward message if it contains OTP, code", Group(false, listOf(Condition(value = "OTP"), Condition(value = "code"))).summary())
     }
 
